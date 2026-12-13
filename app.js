@@ -1,10 +1,7 @@
-
 let movements = [];
-let graduationTarget = 1500;
 let currentUser = null;
 
 const movementDialog = document.getElementById("movement-dialog");
-const goalDialog = document.getElementById("goal-dialog");
 const movementForm = document.getElementById("movement-form");
 
 const money = (amount) => new Intl.NumberFormat("es-ES", {
@@ -18,19 +15,43 @@ const formatDate = (value) => new Intl.DateTimeFormat("es-ES", {
   year: "numeric"
 }).format(new Date(`${value}T12:00:00`));
 
-function getTotals() {
-  const income = movements
+
+function getAccountTotals(account) {
+  const accountMovements = movements.filter(
+    m => (m.account || "personal") === account
+  );
+
+  const income = accountMovements
     .filter(m => m.type === "ingreso")
     .reduce((sum, m) => sum + Number(m.amount), 0);
 
-  const expenses = movements
+  const expenses = accountMovements
     .filter(m => m.type === "gasto")
     .reduce((sum, m) => sum + Number(m.amount), 0);
 
-  const saved = movements.reduce((sum, m) => sum + Number(m.reserve), 0);
-
-  return { income, expenses, saved, available: income - expenses - saved };
+  return {
+    income,
+    expenses,
+    available: income - expenses
+  };
 }
+
+function getTotals() {
+  const personal = getAccountTotals("personal");
+  const beca = getAccountTotals("beca_mec");
+  const graduation = getAccountTotals("graduacion");
+
+  return {
+    income: personal.income + beca.income + graduation.income,
+    expenses: personal.expenses + beca.expenses + graduation.expenses,
+    saved: graduation.available,
+    available: personal.available + beca.available + graduation.available,
+    personal,
+    beca,
+    graduation
+  };
+}
+
 
 function escapeHTML(value) {
   return String(value).replace(/[&<>"']/g, char => ({
@@ -48,16 +69,30 @@ function movementHTML(movement) {
   const sign = isIncome ? "+" : "−";
   const icon = isIncome ? "↗" : "↘";
 
+  const accountNames = {
+    personal: "Cuenta personal",
+    beca_mec: "Beca MEC",
+    graduacion: "Graduación"
+  };
+
+  const accountName = accountNames[movement.account] || "Cuenta personal";
+
   return `
     <div class="movement-item">
       <span class="movement-symbol ${movement.type}">${icon}</span>
 
       <div class="movement-description">
         <b>${escapeHTML(movement.concept)}</b>
-        <small>${escapeHTML(movement.category)} · ${formatDate(movement.date)}${movement.reserve ? ` · ${money(movement.reserve)} para graduación` : ""}</small>
+        <small>
+          ${escapeHTML(movement.category)} ·
+          ${accountName} ·
+          ${formatDate(movement.date)}
+        </small>
       </div>
 
-      <span class="movement-amount ${movement.type}">${sign}${money(movement.amount)}</span>
+      <span class="movement-amount ${movement.type}">
+        ${sign}${money(movement.amount)}
+      </span>
 
       <button
         type="button"
@@ -136,6 +171,65 @@ document.addEventListener("click", async (event) => {
 });
 
 
+
+function renderAccountSections() {
+  const accounts = [
+    {
+      key: "personal",
+      totals: getAccountTotals("personal"),
+      balanceId: "personal-balance",
+      incomeId: "personal-income",
+      expensesId: "personal-expenses",
+      movementsId: "personal-movements"
+    },
+    {
+      key: "beca_mec",
+      totals: getAccountTotals("beca_mec"),
+      balanceId: "beca-balance",
+      incomeId: "beca-income",
+      expensesId: "beca-expenses",
+      movementsId: "beca-movements"
+    }
+  ];
+
+  const empty = `
+    <div class="empty-state">
+      <span>♡</span>
+      <b>Aún no hay movimientos</b>
+      <p>Cuando añadas un ingreso o un gasto, aparecerá aquí.</p>
+    </div>`;
+
+  accounts.push({
+  key: "graduacion",
+  totals: getAccountTotals("graduacion"),
+  balanceId: "graduacion-balance",
+  incomeId: "graduacion-income",
+  expensesId: "graduacion-expenses",
+  movementsId: "graduacion-movements"
+});
+
+  accounts.forEach(account => {
+    const totals = account.totals;
+
+    if (account.balanceId) {
+      document.getElementById(account.balanceId).textContent = money(totals.available);
+      document.getElementById(account.incomeId).textContent = money(totals.income);
+      document.getElementById(account.expensesId).textContent = money(totals.expenses);
+    }
+
+    if (account.movementsId) {
+      const container = document.getElementById(account.movementsId);
+      const accountMovements = movements
+        .filter(m => (m.account || "personal") === account.key)
+        .sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt);
+
+      container.innerHTML = accountMovements.length
+        ? accountMovements.map(movementHTML).join("")
+        : empty;
+    }
+  });
+}
+
 function renderDashboard() {
   const totals = getTotals();
 
@@ -144,26 +238,12 @@ function renderDashboard() {
   document.getElementById("total-income").textContent = money(totals.income);
   document.getElementById("total-expenses").textContent = money(totals.expenses);
 
-  const percent = graduationTarget > 0
-    ? Math.min((totals.saved / graduationTarget) * 100, 100)
-    : 0;
-
-  const left = Math.max(graduationTarget - totals.saved, 0);
-
   document.getElementById("graduation-saved").textContent = money(totals.saved);
-  document.getElementById("graduation-target").textContent = money(graduationTarget);
-  document.getElementById("graduation-progress").style.width = `${percent}%`;
-  document.getElementById("graduation-percent").textContent = `${Math.round(percent)} % conseguido`;
-  document.getElementById("graduation-left").textContent =
-    left === 0 ? "¡Objetivo conseguido! ♡" : `Faltan ${money(left)}`;
-
-  document.getElementById("goal-page-saved").textContent = money(totals.saved);
-  document.getElementById("goal-page-progress").style.width = `${percent}%`;
-  document.getElementById("goal-page-percent").textContent = `${Math.round(percent)} % conseguido`;
-  document.getElementById("goal-page-target").textContent = `Objetivo: ${money(graduationTarget)}`;
 
   renderMovements();
+  renderAccountSections();
 }
+
 
 // ===== CARGAR DATOS DESDE SUPABASE =====
 
@@ -176,36 +256,16 @@ async function loadUserData() {
   if (movementError) throw movementError;
 
   movements = movementData.map(m => ({
-    id: m.id,
-    type: m.type,
-    concept: m.concept,
-    amount: Number(m.amount),
-    date: m.date,
-    category: m.category,
-    reserve: Number(m.reserve),
-    notes: m.notes,
-    createdAt: new Date(m.created_at).getTime()
-  }));
-
-  const { data: settings, error: settingsError } = await supabaseClient
-    .from("user_settings")
-    .select("graduation_target")
-    .eq("user_id", currentUser.id)
-    .maybeSingle();
-
-  if (settingsError) throw settingsError;
-
-  if (settings) {
-    graduationTarget = Number(settings.graduation_target);
-  } else {
-    const { error } = await supabaseClient
-      .from("user_settings")
-      .insert({ user_id: currentUser.id, graduation_target: 1500 });
-
-    if (error) throw error;
-
-    graduationTarget = 1500;
-  }
+  id: m.id,
+  type: m.type,
+  concept: m.concept,
+  amount: Number(m.amount),
+  date: m.date,
+  category: m.category,
+  account: m.account || "personal",
+  notes: m.notes,
+  createdAt: new Date(m.created_at).getTime()
+}));
 
   renderDashboard();
 }
@@ -214,9 +274,22 @@ async function loadUserData() {
 
 function openMovement(type = "ingreso") {
   movementForm.reset();
+
   document.querySelector(`input[name="type"][value="${type}"]`).checked = true;
+
   document.getElementById("date").value = new Date().toISOString().slice(0, 10);
-  document.getElementById("reserve").value = "0";
+
+  const activeView = document.querySelector(".view.active")?.id;
+
+  const accountByView = {
+    "view-personal": "personal",
+    "view-beca": "beca_mec",
+    "view-ahorros": "graduacion"
+  };
+
+  document.getElementById("account").value =
+    accountByView[activeView] || "personal";
+
   document.getElementById("form-error").textContent = "";
 
   document.body.style.overflow = "hidden";
@@ -237,14 +310,17 @@ document.getElementById("cancel-dialog").addEventListener("click", () => movemen
 document.getElementById("search-movements").addEventListener("input", renderMovements);
 document.getElementById("filter-type").addEventListener("change", renderMovements);
 
+
 movementForm.addEventListener("submit", async (event) => {
   event.preventDefault();
 
   const formData = new FormData(movementForm);
   const type = formData.get("type");
+  const account = formData.get("account");
   const amount = Number(formData.get("amount"));
-  const reserve = Number(formData.get("reserve") || 0);
-  const totals = getTotals();
+
+  const accountTotals = getAccountTotals(account);
+
   const errorElement = document.getElementById("form-error");
   const saveButton = movementForm.querySelector('button[type="submit"]');
 
@@ -253,23 +329,9 @@ movementForm.addEventListener("submit", async (event) => {
     return;
   }
 
-  if (!Number.isFinite(reserve) || reserve < 0) {
-    errorElement.textContent = "La cantidad reservada no puede ser negativa.";
-    return;
-  }
-
-  if (type === "gasto" && reserve > 0) {
-    errorElement.textContent = "En los gastos deja la cantidad reservada a cero.";
-    return;
-  }
-
-  if (type === "ingreso" && reserve > amount) {
-    errorElement.textContent = "No puedes reservar más dinero del que has ingresado.";
-    return;
-  }
-
-  if (type === "gasto" && amount > totals.available) {
-    errorElement.textContent = "Este gasto supera el dinero disponible.";
+  if (type === "gasto" && amount > accountTotals.available) {
+    errorElement.textContent =
+      "Este gasto supera el dinero disponible en esta cuenta.";
     return;
   }
 
@@ -286,7 +348,8 @@ movementForm.addEventListener("submit", async (event) => {
         amount,
         date: formData.get("date"),
         category: formData.get("category"),
-        reserve: type === "ingreso" ? reserve : 0,
+        account,
+        reserve: 0,
         notes: formData.get("notes").trim()
       });
 
@@ -302,37 +365,8 @@ movementForm.addEventListener("submit", async (event) => {
   }
 });
 
-// ===== OBJETIVO DE GRADUACIÓN =====
 
-document.getElementById("edit-goal").addEventListener("click", () => {
-  document.getElementById("goal-target-input").value = graduationTarget;
-  goalDialog.showModal();
-});
 
-document.getElementById("close-goal-dialog").addEventListener("click", () => goalDialog.close());
-document.getElementById("cancel-goal").addEventListener("click", () => goalDialog.close());
-
-document.getElementById("goal-form").addEventListener("submit", async (event) => {
-  event.preventDefault();
-
-  const value = Number(document.getElementById("goal-target-input").value);
-
-  if (!Number.isFinite(value) || value <= 0) return;
-
-  const { error } = await supabaseClient
-    .from("user_settings")
-    .update({ graduation_target: value })
-    .eq("user_id", currentUser.id);
-
-  if (error) {
-    alert("No se ha podido guardar el objetivo: " + error.message);
-    return;
-  }
-
-  graduationTarget = value;
-  renderDashboard();
-  goalDialog.close();
-});
 
 // ===== NAVEGACIÓN =====
 
@@ -345,14 +379,23 @@ document.querySelectorAll("[data-view-link]").forEach(button => {
 });
 
 function showView(name) {
-  document.querySelectorAll(".view").forEach(view => view.classList.remove("active"));
+  document.querySelectorAll(".view").forEach(view => {
+    view.classList.remove("active");
+  });
+
   document.getElementById(`view-${name}`).classList.add("active");
 
   document.querySelectorAll(".nav-link").forEach(button => {
     button.classList.toggle("active", button.dataset.view === name);
   });
 
-  if (name === "movimientos") renderMovements();
+  if (name === "movimientos") {
+    renderMovements();
+  }
+
+  if (name === "personal" || name === "beca" || name === "ahorros") {
+    renderAccountSections();
+  }
 }
 
 // ===== FECHA Y CUENTA =====
@@ -385,7 +428,6 @@ logoutButton.addEventListener("click", async () => {
 
   currentUser = null;
   movements = [];
-  graduationTarget = 1500;
 
   showLogin();
 });
