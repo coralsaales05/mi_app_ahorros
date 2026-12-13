@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#82b8e8">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Mis ahorros">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="icon" type="image/png" href="icon-192.png">
+  <title>Mis ahorros</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+
+</head>
+<body>
+  <section id="login-screen" class="login-screen">
+    <div class="login-card">
+      <div class="login-heart">♡</div>
+      <h1>Mi espacio de ahorros</h1>
+      <p>Un lugar personal para organizar tu dinero y alcanzar tus metas.</p>
+
+      <form id="auth-form">
+        <label for="auth-email">Correo electrónico</label>
+        <input id="auth-email" type="email" placeholder="tu@email.com" required>
+
+        <label for="auth-password">Contraseña</label>
+        <input id="auth-password" type="password" placeholder="Tu contraseña" minlength="6" required>
+
+        <p id="auth-message" role="alert"></p>
+
+        <button id="auth-submit" type="submit">Iniciar sesión</button>
+      </form>
+
+      <p id="auth-switch-text">
+        ¿Aún no tienes cuenta?
+        <button type="button" id="auth-switch">Crear cuenta</button>
+      </p>
+    </div>
+  </section>
+
+  <div class="app-shell" hidden>
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="Ir al inicio">
+        <span class="brand-mark">♡</span>
+        <span><strong>Mis ahorros</strong><small>Mi espacio personal</small></span>
+      </a>
+
+      <p class="nav-caption">MENÚ</p>
+      <nav class="main-nav" aria-label="Navegación principal">
+        <button class="nav-link active" data-view="inicio"><span>⌂</span> Inicio</button>
+        <button class="nav-link" data-view="movimientos"><span>↕</span> Movimientos</button>
+        <button class="nav-link" data-view="ahorros"><span>♡</span> Mis ahorros</button>
+      </nav>
+
+      <div class="sidebar-note">
+        <span class="note-icon">✿</span>
+        <strong>Poco a poco</strong>
+        <p>Cada pequeño ahorro te acerca a tus metas.</p>
+      </div>
+      <div class="sidebar-bottom">
+        <span class="avatar">M</span>
+        <span><strong>Mi cuenta</strong><small>Mi espacio privado</small></span>
+        <span class="more">···</span>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow" id="today-label">TU RESUMEN</p>
+          <h1>¡Hola! <span class="wave">✿</span></h1>
+          <p class="subtitle">Este es tu rinconcito para organizar tu dinero.</p>
+        </div>
+        <div class="top-actions">
+          <span class="today-chip" id="today-date"></span>
+          <button class="button button-primary" id="open-add"><span>＋</span> Añadir movimiento</button>
+        </div>
+      </header>
+
+      <section class="view active" id="view-inicio">
+        <div class="section-heading">
+          <div><h2>Tu dinero, de un vistazo</h2><p>Un resumen sencillo de cómo vas.</p></div>
+        </div>
+
+        <div class="stats-grid">
+          <article class="stat-card balance-card">
+            <div class="stat-top"><span>Dinero disponible</span><span class="stat-icon">€</span></div>
+            <strong class="stat-value" id="available-balance">0,00 €</strong>
+            <span class="stat-foot">Lo que tienes para utilizar</span>
+          </article>
+          <article class="stat-card savings-card">
+            <div class="stat-top"><span>Total ahorrado</span><span class="stat-icon">♡</span></div>
+            <strong class="stat-value" id="total-savings">0,00 €</strong>
+            <span class="stat-foot">Dinero que has reservado</span>
+          </article>
+          <article class="stat-card income-card">
+            <div class="stat-top"><span>Ingresos registrados</span><span class="stat-icon">↗</span></div>
+            <strong class="stat-value" id="total-income">0,00 €</strong>
+            <span class="stat-foot">Beca, trabajo y otros</span>
+          </article>
+          <article class="stat-card expense-card">
+            <div class="stat-top"><span>Gastos registrados</span><span class="stat-icon">↘</span></div>
+            <strong class="stat-value" id="total-expenses">0,00 €</strong>
+            <span class="stat-foot">Todo lo que has gastado</span>
+          </article>
+        </div>
+
+        <div class="dashboard-grid">
+          <article class="panel graduation-panel">
+            <div class="panel-heading">
+              <div><span class="mini-label">TU OBJETIVO ESPECIAL</span><h2>🎓 Mi graduación</h2></div>
+              <button class="text-button" data-view-link="ahorros">Ver objetivo ↗</button>
+            </div>
+            <p class="muted">Cada euro cuenta. ¡Vas acercándote!</p>
+            <div class="goal-numbers"><strong id="graduation-saved">0,00 €</strong><span>de <b id="graduation-target">1.500,00 €</b></span></div>
+            <div class="progress-track"><div class="progress-fill" id="graduation-progress"></div></div>
+            <div class="progress-meta"><span id="graduation-percent">0 % conseguido</span><span id="graduation-left">Faltan 1.500,00 €</span></div>
+          </article>
+
+          <article class="panel quick-panel">
+            <div class="panel-heading"><div><span class="mini-label">ACCESO RÁPIDO</span><h2>¿Qué quieres hacer?</h2></div></div>
+            <button class="quick-action" id="quick-income"><span class="quick-icon income-quick">＋</span><span><b>Apuntar un ingreso</b><small>Has recibido dinero</small></span><span class="quick-arrow">›</span></button>
+            <button class="quick-action" id="quick-expense"><span class="quick-icon expense-quick">−</span><span><b>Apuntar un gasto</b><small>Has gastado dinero</small></span><span class="quick-arrow">›</span></button>
+          </article>
+        </div>
+
+        <article class="panel movements-panel">
+          <div class="panel-heading"><div><h2>Últimos movimientos</h2><p class="muted">Tus ingresos y gastos más recientes.</p></div><button class="text-button" data-view-link="movimientos">Ver todos ↗</button></div>
+          <div id="recent-movements" class="movement-list">
+            <div class="empty-state"><span>♡</span><b>Aún no hay movimientos</b><p>Cuando añadas un ingreso o un gasto, aparecerá aquí.</p></div>
+          </div>
+        </article>
+      </section>
+
+      <section class="view" id="view-movimientos">
+        <div class="section-heading section-heading-row">
+          <div><h2>Mis movimientos</h2><p>Todo lo que entra y sale, en un mismo sitio.</p></div>
+          <button class="button button-primary" id="open-add-list">＋ Añadir movimiento</button>
+        </div>
+        <article class="panel">
+          <div class="filter-row">
+            <input id="search-movements" type="search" placeholder="Buscar un movimiento..." aria-label="Buscar movimientos">
+            <select id="filter-type" aria-label="Filtrar por tipo"><option value="todos">Todos los movimientos</option><option value="ingreso">Solo ingresos</option><option value="gasto">Solo gastos</option></select>
+          </div>
+          <div id="all-movements" class="movement-list">
+            <div class="empty-state"><span>♡</span><b>Aún no hay movimientos</b><p>Empieza añadiendo tu primer ingreso o gasto.</p></div>
+          </div>
+        </article>
+      </section>
+
+      <section class="view" id="view-ahorros">
+        <div class="section-heading"><div><h2>Mis ahorros</h2><p>Un lugar para cuidar tus planes de futuro.</p></div></div>
+        <div class="savings-layout">
+          <article class="panel goal-detail">
+            <span class="mini-label">OBJETIVO PRINCIPAL</span>
+            <div class="big-heart">♡</div>
+            <h2>Mi graduación</h2>
+            <p class="muted">Un día especial que estás preparando poquito a poco.</p>
+            <strong class="goal-big-amount" id="goal-page-saved">0,00 €</strong>
+            <span class="muted">ahorrados hasta ahora</span>
+            <div class="progress-track large"><div class="progress-fill" id="goal-page-progress"></div></div>
+            <div class="progress-meta"><span id="goal-page-percent">0 %</span><span id="goal-page-target">Objetivo: 1.500,00 €</span></div>
+            <button class="button button-soft" id="edit-goal">Editar objetivo</button>
+          </article>
+          <article class="panel savings-info">
+            <span class="mini-label">RECUERDA</span>
+            <h2>Ahorrar también es avanzar ✨</h2>
+            <p>Cuando registres un movimiento, puedes indicar cuánto dinero reservas para la graduación. Esa cantidad se sumará automáticamente a tu objetivo.</p>
+            <div class="tip-box">♡ Consejo: intenta separar el dinero de tus ahorros del que tienes disponible para tus gastos diarios.</div>
+          </article>
+        </div>
+      </section>
+
+      <footer class="footer">Hecho con cariño <span>♡</span> · Tu dinero, a tu ritmo.</footer>
+    </main>
+  </div>
+
+  <dialog id="movement-dialog" class="modal">
+    <form id="movement-form" method="dialog">
+      <div class="modal-heading"><div><span class="mini-label">NUEVO REGISTRO</span><h2 id="modal-title">Añadir movimiento</h2></div><button type="button" class="close-button" id="close-dialog" aria-label="Cerrar">×</button></div>
+      <div class="type-switch">
+        <label><input type="radio" name="type" value="ingreso" checked><span class="type-income">＋ Ingreso</span></label>
+        <label><input type="radio" name="type" value="gasto"><span class="type-expense">− Gasto</span></label>
+      </div>
+      <label class="field-label" for="concept">Concepto</label>
+      <input id="concept" name="concept" type="text" placeholder="Ej. Nómina de diciembre" required maxlength="60">
+      <div class="form-two">
+        <div><label class="field-label" for="amount">Cantidad (€)</label><input id="amount" name="amount" type="number" min="0.01" step="0.01" placeholder="0,00" required></div>
+        <div><label class="field-label" for="date">Fecha</label><input id="date" name="date" type="date" required></div>
+      </div>
+      <label class="field-label" for="category">Categoría</label>
+      <select id="category" name="category">
+        <option value="Beca MEC">Beca MEC</option><option value="Trabajo">Trabajo / nómina</option><option value="Otros ingresos">Otros ingresos</option>
+        <option value="Comida">Comida</option><option value="Transporte">Transporte</option><option value="Ocio">Ocio</option><option value="Ropa">Ropa</option><option value="Estudios">Estudios</option><option value="Graduación">Graduación</option><option value="Otros gastos">Otros gastos</option>
+      </select>
+      <div class="reserve-field"><label class="field-label" for="reserve">Dinero que reservas para la graduación (€)</label><input id="reserve" name="reserve" type="number" min="0" step="0.01" value="0" placeholder="0,00"><small>En un ingreso, indica cuánto apartas. En un gasto, puedes dejarlo en cero.</small></div>
+      <label class="field-label" for="notes">Nota (opcional)</label>
+      <textarea id="notes" name="notes" rows="2" placeholder="Añade un detalle si lo necesitas..."></textarea>
+      <p class="form-error" id="form-error" role="alert"></p>
+      <div class="modal-actions"><button type="button" class="button button-ghost" id="cancel-dialog">Cancelar</button><button type="submit" class="button button-primary">Guardar movimiento</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="goal-dialog" class="modal small-modal">
+    <form id="goal-form" method="dialog">
+      <div class="modal-heading"><div><span class="mini-label">TU META</span><h2>Objetivo de graduación</h2></div><button type="button" class="close-button" id="close-goal-dialog">×</button></div>
+      <label class="field-label" for="goal-target-input">¿Cuánto quieres ahorrar? (€)</label>
+      <input id="goal-target-input" type="number" min="1" step="0.01" required>
+      <div class="modal-actions"><button type="button" class="button button-ghost" id="cancel-goal">Cancelar</button><button type="submit" class="button button-primary">Guardar objetivo</button></div>
+    </form>
+  </dialog>
+
+      <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

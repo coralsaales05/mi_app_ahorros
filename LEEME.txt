@@ -1,0 +1,24 @@
+# Mis ahorros — primera versión
+
+## Cómo abrir el proyecto
+1. Descarga y descomprime `mi_app_ahorros.zip`.
+2. Abre la carpeta `mi_app_ahorros` en Visual Studio Code.
+3. Abre `index.html` en el navegador (puedes usar la extensión Live Server).
+
+## Qué incluye esta primera versión
+- Interfaz adaptable a ordenador y móvil.
+- Navegación entre Inicio, Movimientos y Mis ahorros.
+- Registro de ingresos y gastos.
+- Categorías, fechas y notas.
+- Reserva de una parte de un ingreso para el objetivo de graduación.
+- Objetivo de graduación editable y barra de progreso.
+- Búsqueda y filtro de movimientos.
+- Guardado local en el navegador mediante localStorage.
+
+## Importante
+Esta es una primera versión de diseño y funcionamiento local. Los datos se guardan únicamente en el navegador y dispositivo donde se introducen. Todavía NO tiene inicio de sesión ni sincronización online. No introduzcas datos financieros reales ni contraseñas hasta que añadamos autenticación y base de datos segura (por ejemplo, Supabase).
+
+## Archivos
+- `index.html`: estructura de la aplicación.
+- `styles.css`: diseño visual y adaptación a móvil.
+- `app.js`: lógica, cálculos y almacenamiento local.
